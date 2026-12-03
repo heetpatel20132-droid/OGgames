@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OGgames</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* Layout: a smiley stage with spellbook and milestones on the left, the store and heaven on the right; one column on phones. */
+:root {
+  --bg: #eceff3;
+  --panel: #ffffff;
+  --panel2: #f3f5f8;
+  --fg: #171a20;
+  --muted: #586070;
+  --line: #d6dce5;
+  --accent: #ffd21a;
+  --accent-ink: #2a2200;
+  --good: #1b7f46;
+  --stage: #dde2e9;
+  --stage2: #c9d0da;
+  --dot: rgba(23, 26, 32, .07);
+  --glow: rgba(255, 210, 26, .35);
+  --pave: rgba(0, 0, 0, .10);
+  --seam: rgba(0, 0, 0, .09);
+  --c1: #f0486a;
+  --c2: #0ea5a0;
+  --c3: #6d4aff;
+  --c4: #1f8fe8;
+  --font-display: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13151a; --panel: #1c1f26; --panel2: #242831; --fg: #eef0f4; --muted: #9ba4b3;
+    --line: #333945; --good: #4cc784; --stage: #1a1d23; --stage2: #0e1013;
+    --dot: rgba(255, 255, 255, .05); --glow: rgba(255, 210, 26, .16); --pave: rgba(0, 0, 0, .35); --seam: rgba(255, 255, 255, .05);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13151a; --panel: #1c1f26; --panel2: #242831; --fg: #eef0f4; --muted: #9ba4b3;
+  --line: #333945; --good: #4cc784; --stage: #1a1d23; --stage2: #0e1013;
+  --dot: rgba(255, 255, 255, .05); --glow: rgba(255, 210, 26, .16); --pave: rgba(0, 0, 0, .35); --seam: rgba(255, 255, 255, .05);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --c1: #ff7a8c; --c2: #2dd4bf; --c3: #9b87ff; --c4: #4db8ff; }
+}
+:root[data-theme="dark"] { --c1: #ff7a8c; --c2: #2dd4bf; --c3: #9b87ff; --c4: #4db8ff; }
+* { box-sizing: border-box; }
+body {
+  background: radial-gradient(var(--dot) 1.2px, transparent 1.7px) 0 0 / 22px 22px, radial-gradient(60rem 30rem at 0% 0%, color-mix(in srgb, var(--c3) 15%, transparent), transparent 70%), radial-gradient(50rem 30rem at 100% 100%, color-mix(in srgb, var(--c2) 15%, transparent), transparent 70%), var(--bg); background-repeat: repeat, no-repeat, no-repeat, no-repeat; background-attachment: scroll, fixed, fixed, scroll; color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.45;
+  padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.9rem; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h1 sup { font-size: .45em; font-weight: 500; }
+.tag { color: var(--muted); margin: 0; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+@media (max-width: 760px) {
+  .grid { display: flex; flex-direction: column; align-items: stretch; }
+  .col { display: contents; }
+}
+.o1 { order: 1; } .o2 { order: 2; } .o3 { order: 3; } .o4 { order: 4; } .o5 { order: 5; } .o6 { order: 6; } .o7 { order: 7; }
+
+.stage {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 16px 16px 20px; border-radius: 16px; overflow: hidden; container-type: inline-size;
+  background: linear-gradient(180deg, var(--stage) 0%, var(--stage2) 100%);
+  border: 1px solid var(--line);
+}
+.stage > :not(.fall):not(.pop) { position: relative; z-index: 1; }
+.fall {
+  position: absolute; top: -24px; border-radius: 50%; pointer-events: none; z-index: 0; opacity: .55;
+  background: radial-gradient(circle at 35% 30%, #fff48a, #ffd21a 55%, #d49300);
+  animation: fall linear forwards;
+}
+@keyframes fall { to { transform: translateY(780px) rotate(200deg); } }
+.ticker {
+  align-self: stretch; min-height: 2.9em; display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 6px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line);
+  font-size: .85rem; color: var(--muted); transition: opacity .4s;
+}
+.ticker.fade { opacity: 0; }
+.score { text-align: center; }
+.score .n { font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 7vw, 3rem); line-height: 1.05; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.score .label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; }
+.rate { color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.rate b { color: var(--fg); font-weight: 600; }
+.badge { display: inline-block; margin: 2px 0 0 6px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: .8rem; }
+.ballwrap { position: relative; padding: 10px 0 18px; }
+.ballwrap::after {
+  content: ""; position: absolute; left: 12%; right: 12%; bottom: 4px; height: 16px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.35), rgba(0,0,0,0) 70%);
+}
+.ball {
+  position: relative; z-index: 1; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%;
+  background: none; cursor: pointer; transition: transform .08s ease-out; animation: bob 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 10px 14px rgba(0,0,0,.25)); -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.ballbox { position: relative; width: clamp(170px, 42vw, 270px); aspect-ratio: 1; }
+@supports (width: 1cqw) { .ballbox { width: min(270px, 54cqw); } }
+.orbit { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.ring { position: absolute; inset: 0; animation: spin var(--dur, 60s) linear infinite var(--rd, normal); }
+.vm { position: absolute; width: 8.5%; margin: -4.25% 0 0 -4.25%; aspect-ratio: 1; animation: nudge 2.4s ease-in-out infinite; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.vm svg { display: block; width: 100%; height: 100%; animation: spin var(--dur, 60s) linear infinite var(--bd, reverse); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes nudge { 0%, 72%, 100% { transform: none; } 82% { transform: translate(var(--tx, 0), var(--ty, 0)); } }
+.ball:active { transform: scale(.93); }
+.ball:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
+.ball svg { width: 100%; height: 100%; display: block; }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+.pop {
+  position: absolute; z-index: 5; pointer-events: none; font-family: var(--font-display); font-weight: 600; font-size: 1.3rem;
+  color: var(--fg); text-shadow: 0 1px 0 var(--bg); animation: rise .9s ease-out forwards; white-space: nowrap;
+}
+@keyframes rise { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -64px); } }
+.toast { min-height: 1.5em; text-align: center; font-weight: 500; }
+.stats { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: center; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.panel h2 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sub { color: var(--muted); font-size: .85rem; margin: 0; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: var(--panel2); color: var(--fg); padding: 5px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; text-align: left; width: 100%;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); color: var(--fg); font: inherit; cursor: pointer;
+  touch-action: manipulation;
+}
+.item:hover { border-color: var(--muted); }
+.item.off { opacity: .55; cursor: not-allowed; }
+.item .nm { font-weight: 600; grid-column: 1; }
+.item .ds, .item .mk, .item .cost { grid-column: 1; font-size: .82rem; color: var(--muted); }
+.item .mk:empty { display: none; }
+.item .cost { font-size: .85rem; font-variant-numeric: tabular-nums; }
+.item:not(.off) .cost { color: var(--good); font-weight: 600; }
+.item .own { grid-column: 2; grid-row: 1 / span 4; font-family: var(--font-display); font-weight: 600; font-size: 1.7rem; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
+.empty { color: var(--muted); font-size: .88rem; margin: 0; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: .8rem; }
+.link { border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 4px 10px; border-radius: 8px; font: inherit; font-size: .8rem; cursor: pointer; }
+.cta { border: 0; border-radius: 10px; padding: 9px 14px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.cta[disabled] { opacity: .45; cursor: not-allowed; }
+.mana { height: 10px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); overflow: hidden; }
+.mana i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 5px; }
+.tile { aspect-ratio: 1; border-radius: 7px; border: 1px solid var(--line); background: var(--panel2); padding: 0; cursor: pointer; }
+.tile.on { background: var(--accent); border-color: var(--accent); }
+.info { min-height: 2.8em; font-size: .85rem; color: var(--muted); margin: 0; }
+
+/* ---- site shell: topbar, hub, intro, extra polish ---- */
+.topbar { max-width: 1100px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; }
+.brand .logo { width: 38px; height: 38px; display: block; border-radius: 50%; background: #fff; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.brand sup { font-size: .55em; }
+.back { align-self: flex-start; color: var(--muted); text-decoration: none; font-size: .9rem; }
+.back:hover { color: var(--fg); }
+.panel h2::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .5em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff48a, var(--accent) 55%, #d49300); }
+.stage::before, .thumb::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 63px, var(--seam) 63px 64px), linear-gradient(180deg, transparent, var(--pave));
+}
+.item { transition: transform .1s, border-color .15s; }
+.item:not(.off):hover { transform: translateY(-1px); }
+.panel, .stage { box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 20px -12px rgba(0,0,0,.25); }
+
+.hero {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; gap: 16px;
+  padding: 36px 28px; border-radius: 20px; border: 1px solid var(--line);
+  background: radial-gradient(circle at 82% 45%, var(--glow), transparent 55%), var(--panel);
+}
+.hero > :not(.float) { position: relative; z-index: 1; }
+.hero h1 { font-size: clamp(2.3rem, 7vw, 3.7rem); line-height: 1.02; }
+.lede { color: var(--muted); font-size: 1.05rem; max-width: 34ch; margin: 12px 0 0; }
+.hero-ball { width: min(220px, 80%); aspect-ratio: 1; justify-self: center; animation: bob 3.2s ease-in-out infinite; filter: drop-shadow(0 14px 18px rgba(0,0,0,.25)); }
+.float { position: absolute; z-index: 0; width: var(--s); aspect-ratio: 1; left: var(--x); top: var(--y); opacity: .7; animation: floaty 6s ease-in-out infinite; animation-delay: var(--d); }
+.float svg { width: 100%; height: 100%; display: block; }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (max-width: 640px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 22px 18px; }
+  .hero-ball { order: -1; width: 110px; justify-self: start; }
+  .float { display: none; }
+}
+.sec { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; margin: 8px 0 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 16px; }
+.card {
+  display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); overflow: hidden;
+  color: inherit; text-decoration: none; transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+a.card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 12px 26px -12px rgba(0,0,0,.35); }
+.thumb { position: relative; height: 150px; overflow: hidden; background: linear-gradient(180deg, var(--stage), var(--stage2)); }
+.t-ball { position: absolute; z-index: 1; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.3)); }
+.t-dot { position: absolute; z-index: 1; left: calc(50% + var(--x)); top: calc(50% + var(--y)); width: 18px; height: 18px; margin: -9px 0 0 -9px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
+.card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+.card h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; }
+.card p { margin: 0; color: var(--muted); font-size: .9rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel2); color: var(--muted); font-size: .76rem; }
+.card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+.card-foot .stat { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 0; }
+.play { flex: none; background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: 6px 16px; border-radius: 999px; font-size: .9rem; }
+.card.soon { border-style: dashed; background: transparent; align-items: center; justify-content: center; text-align: center; min-height: 240px; padding: 16px; }
+
+.intro {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; color: #fff;
+  background: radial-gradient(ellipse at 50% 38%, #3a3010 0%, #14130d 55%, #09090b 100%); transition: opacity .6s ease;
+}
+.intro.out { opacity: 0; pointer-events: none; }
+.intro-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 24px; }
+.intro-ball { width: min(34vmin, 190px); aspect-ratio: 1; transform-origin: 50% 100%; animation: drop 1.5s both; filter: drop-shadow(0 18px 24px rgba(0,0,0,.5)); }
+.intro-ball svg { width: 100%; height: 100%; display: block; }
+.intro-shadow { width: min(30vmin, 170px); height: 14px; margin-top: -20px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,.7), transparent 70%); animation: shade 1.5s both; }
+@keyframes drop {
+  0% { transform: translateY(-110vh) scale(.92, 1.08); animation-timing-function: ease-in; }
+  52% { transform: translateY(0) scale(1.18, .82); animation-timing-function: ease-out; }
+  66% { transform: translateY(-20%) scale(.96, 1.04); animation-timing-function: ease-in; }
+  80% { transform: translateY(0) scale(1.07, .93); animation-timing-function: ease-out; }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes shade { 0%, 40% { opacity: 0; transform: scaleX(.3); } 52% { opacity: 1; transform: scaleX(1.1); } 100% { opacity: 1; transform: scaleX(1); } }
+.intro-title { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.4rem, 10vw, 4.2rem); line-height: 1; margin: 8px 0 0; letter-spacing: .02em; color: #fff; }
+.intro-title span { display: inline-block; opacity: 0; animation: letter .5s ease-out forwards; animation-delay: calc(1.25s + var(--i) * .07s); }
+.intro-title sup { font-size: .4em; opacity: 0; animation: fadeup .4s ease-out 1.8s forwards; }
+@keyframes letter { from { opacity: 0; transform: translateY(.6em); } to { opacity: 1; transform: none; } }
+@keyframes fadeup { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.intro-sub { margin: 0; padding-left: .55em; letter-spacing: .55em; text-transform: uppercase; font-size: .85rem; color: #ffd21a; opacity: 0; animation: fadeup .6s ease-out 2s forwards; }
+.intro-bar { width: min(240px, 60vw); height: 4px; margin-top: 18px; border-radius: 999px; background: rgba(255,255,255,.16); overflow: hidden; }
+.intro-bar i { display: block; height: 100%; width: 0; background: #ffd21a; animation: fillbar 3.9s linear forwards; }
+@keyframes fillbar { to { width: 100%; } }
+.skip {
+  position: absolute; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .85rem; cursor: pointer;
+}
+.skip:hover { background: rgba(255,255,255,.12); }
+.skip:focus-visible { outline-color: #fff; }
+.intro { background: #000; }
+.intro-vid { display: block; width: min(100%, 1100px); max-height: 100%; height: auto; object-fit: contain; pointer-events: none; }
+body:not([data-view="game"]) .golden { display: none; }
+
+/* ---- color pass ---- */
+.o2 { --pc: var(--c1); } .o3 { --pc: var(--c2); } .o4 { --pc: var(--c3); } .o5 { --pc: var(--c4); } .o6 { --pc: var(--accent); }
+.panel { border-top: 4px solid var(--pc, var(--line)); }
+.panel h2::before { background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.75), var(--pc, var(--accent)) 62%); }
+.item:not(.off):hover { border-color: var(--pc, var(--muted)); }
+.stage { background: radial-gradient(circle at 50% 38%, var(--glow), transparent 62%), linear-gradient(180deg, color-mix(in srgb, var(--c4) 16%, var(--stage)), var(--stage2)); }
+.mana i { background: linear-gradient(90deg, var(--c3), var(--c4)); }
+.tile.on:nth-child(5n+1) { background: var(--c1); border-color: var(--c1); }
+.tile.on:nth-child(5n+2) { background: var(--accent); border-color: var(--accent); }
+.tile.on:nth-child(5n+3) { background: var(--c2); border-color: var(--c2); }
+.tile.on:nth-child(5n+4) { background: var(--c4); border-color: var(--c4); }
+.tile.on:nth-child(5n+5) { background: var(--c3); border-color: var(--c3); }
+.topbar { padding-bottom: 12px; border-bottom: 4px solid transparent; border-image: linear-gradient(90deg, var(--c1), var(--accent), var(--c2), var(--c4), var(--c3)) 1; }
+.brand span { background: linear-gradient(90deg, var(--c1), var(--c3)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.hero { background: radial-gradient(circle at 85% 40%, var(--glow), transparent 50%), linear-gradient(120deg, color-mix(in srgb, var(--c3) 20%, var(--panel)), color-mix(in srgb, var(--c1) 15%, var(--panel)) 55%, color-mix(in srgb, var(--accent) 24%, var(--panel))); }
+.hero h1 { background: linear-gradient(90deg, var(--c1), var(--c3), var(--c4)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.float:nth-child(2n) { filter: hue-rotate(150deg) saturate(1.3); }
+.float:nth-child(3n) { filter: hue-rotate(250deg) saturate(1.2); }
+.thumb { background: linear-gradient(160deg, color-mix(in srgb, var(--c4) 40%, var(--stage)), color-mix(in srgb, var(--c3) 36%, var(--stage2))); }
+.tags .pill:nth-child(3n+1) { background: color-mix(in srgb, var(--c1) 18%, var(--panel2)); }
+.tags .pill:nth-child(3n+2) { background: color-mix(in srgb, var(--c2) 18%, var(--panel2)); }
+.tags .pill:nth-child(3n+3) { background: color-mix(in srgb, var(--c4) 18%, var(--panel2)); }
+.intro-title span:nth-of-type(1), .intro-title span:nth-of-type(6) { color: #ff6b81; }
+.intro-title span:nth-of-type(2), .intro-title span:nth-of-type(7) { color: #ffd21a; }
+.intro-title span:nth-of-type(3) { color: #2dd4bf; }
+.intro-title span:nth-of-type(4) { color: #4db8ff; }
+.intro-title span:nth-of-type(5) { color: #9b87ff; }
+.intro-bar i { background: linear-gradient(90deg, #ff6b81, #ffd21a, #2dd4bf, #4db8ff); }
+
+.golden {
+  position: fixed; z-index: 20; width: 68px; height: 68px; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer;
+  animation: pulse 1s ease-in-out infinite; filter: drop-shadow(0 0 14px rgba(255, 200, 0, .9));
+}
+.golden svg { width: 100%; height: 100%; display: block; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) {
+  .ball, .golden, .ring, .vm, .vm svg, .hero-ball, .float { animation: none; }
+  a.card, .item { transition: none; }
+  .pop { animation-duration: .01s; animation-delay: .6s; }
+}
+</style>
+<link rel="stylesheet" href="/modern.css">
+<link rel="stylesheet" href="/gaming.css">
+<link rel="stylesheet" href="/verity.css">
+<link rel="icon" type="image/png" href="/verity-evil.png">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="vgs" cx="38%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#fff7a8"/><stop offset=".45" stop-color="#ffd814"/><stop offset="1" stop-color="#d49300"/>
+    </radialGradient>
+    <symbol id="vmini" viewBox="0 0 200 200"><image href="/verity-evil.png" x="0" y="0" width="200" height="200"/></symbol>
+  </defs>
+</svg>
+
+<div class="intro" id="intro">
+  <video class="intro-vid" id="introVid" muted playsinline preload="auto" aria-label="OGgames intro: made by Starcraft Studio">
+    <source src="intro.mp4" type="video/mp4">
+  </video>
+  <button type="button" class="skip" id="skip">Skip intro</button>
+</div>
+
+<nav class="topbar" aria-label="Site">
+  <a class="brand" href="#hub"><img class="logo" alt="" src="/verity-evil.png"><span>OGgames</span></a>
+  <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="gameSearch" type="search" placeholder="Search games" aria-label="Search games"></label>
+  <a class="discord-link" href="https://discord.gg/9N9Fa3zPQ7" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37A19.79 19.79 0 0 0 15.43 2.85a13.9 13.9 0 0 0-.63 1.3 18.27 18.27 0 0 0-5.6 0 13.9 13.9 0 0 0-.63-1.3A19.74 19.74 0 0 0 3.68 4.37C.59 8.95-.25 13.42.17 17.83a19.9 19.9 0 0 0 5.99 3.03c.48-.65.91-1.34 1.28-2.07-.7-.26-1.38-.59-2.03-.96.17-.12.34-.25.5-.38a14.12 14.12 0 0 0 12.18 0c.16.13.33.26.5.38-.65.37-1.33.7-2.03.96.37.73.8 1.42 1.28 2.07a19.85 19.85 0 0 0 6-3.03c.48-5.11-.82-9.55-3.52-13.46ZM8.02 15.11c-1.17 0-2.13-1.07-2.13-2.38 0-1.31.94-2.38 2.13-2.38s2.15 1.08 2.13 2.38c0 1.31-.94 2.38-2.13 2.38Zm7.96 0c-1.17 0-2.13-1.07-2.13-2.38 0-1.31.94-2.38 2.13-2.38s2.15 1.08 2.13 2.38c0 1.31-.94 2.38-2.13 2.38Z"/></svg>Discord <span aria-hidden="true">↗</span></a>
+  <button type="button" class="player-chip" id="playerChip" title="Change your name" hidden><img src="/verity-evil.png" alt=""><span id="chipName"></span></button>
+  <button type="button" class="owner-open" id="ownerOpen">Owner login <span aria-hidden="true">↗</span></button>
+</nav>
+
+<main class="wrap" id="hub" hidden>
+  <section class="hero">
+    <span class="float" style="--s:30px;--x:54%;--y:10%;--d:0s"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#vmini"></use></svg></span>
+    <span class="float" style="--s:20px;--x:60%;--y:74%;--d:-1.5s"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#vmini"></use></svg></span>
+    <span class="float" style="--s:38px;--x:90%;--y:12%;--d:-3s"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#vmini"></use></svg></span>
+    <span class="float" style="--s:24px;--x:72%;--y:84%;--d:-4s"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#vmini"></use></svg></span>
+    <span class="float" style="--s:18px;--x:95%;--y:58%;--d:-2s"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#vmini"></use></svg></span>
+    <span class="float" style="--s:26px;--x:55%;--y:42%;--d:-5s"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#vmini"></use></svg></span>
+    <div>
+      <p class="eyebrow" id="heroEyebrow">YOUR NEXT FAVORITE GAME IS HERE</p>
+      <h1>Play games online<span class="hero-dot">.</span></h1>
+      <p class="lede">Find something fun, jump right in, and play your way.</p>
+    </div>
+    <svg class="hero-ball" viewBox="0 0 200 200" aria-hidden="true"><use href="#vmini"></use></svg>
+  </section>
+  <div class="section-heading"><div><p class="eyebrow">DISCOVER YOUR NEXT GAME</p><h2 class="sec" id="gh">Explore games</h2></div><span class="game-count">01 GAME</span></div>
+  <div class="cards">
+    <a class="card" href="#verity-clicker">
+      <div class="thumb" aria-hidden="true">
+        <svg class="t-ball" viewBox="0 0 200 200"><use href="#vmini"></use></svg>
+        <svg class="t-dot" viewBox="0 0 200 200" style="--x:58px;--y:21px"><use href="#vmini"></use></svg>
+        <svg class="t-dot" viewBox="0 0 200 200" style="--x:11px;--y:61px"><use href="#vmini"></use></svg>
+        <svg class="t-dot" viewBox="0 0 200 200" style="--x:-48px;--y:40px"><use href="#vmini"></use></svg>
+        <svg class="t-dot" viewBox="0 0 200 200" style="--x:-58px;--y:-21px"><use href="#vmini"></use></svg>
+        <svg class="t-dot" viewBox="0 0 200 200" style="--x:-11px;--y:-61px"><use href="#vmini"></use></svg>
+        <svg class="t-dot" viewBox="0 0 200 200" style="--x:48px;--y:-40px"><use href="#vmini"></use></svg>
+      </div>
+      <div class="card-body">
+        <span class="featured-label">● &nbsp; GAME NO. 01</span>
+        <h3>Verity™ Clicker</h3>
+        <p>Click the ball, hire helpers, cast spells and ascend for Heavenly Chips.</p>
+        <div class="tags"><span class="pill">Idle</span><span class="pill">Clicker</span><span class="pill">Saves automatically</span></div>
+        <div class="card-foot"><span class="stat" id="hubStat">Not started yet</span><span class="play">LET'S PLAY &nbsp; ↗</span></div>
+      </div>
+    </a>
+    <div class="card soon"><span class="soon-icon" aria-hidden="true">✳</span><div><h3>More fun<br>on the way.</h3><p>New games are in the works.</p></div><span class="soon-label">WATCH THIS SPACE &nbsp; ↗</span></div>
+  </div>
+  <p id="searchEmpty" class="search-empty" hidden>No games match your search. Try another name.</p>
+</main>
+
+<div class="wrap" id="view-name" hidden>
+  <div class="name-page">
+    <div class="name-card">
+      <img src="/verity-evil.png" alt="" width="128" height="128">
+      <h1 id="nameTitle">What should we call you?</h1>
+      <p>Type your name once. We will remember it on this device, so you will not be asked again.</p>
+      <form class="name-form" id="nameForm" autocomplete="off">
+        <label for="nameInput" class="sr-only" style="position:absolute;left:-9999px">Your name</label>
+        <input id="nameInput" name="player" type="text" maxlength="20" placeholder="Your name" autocomplete="nickname" spellcheck="false" required>
+        <p class="name-msg" id="nameMsg" role="status" aria-live="polite"></p>
+        <button type="submit" class="go">Let's play &nbsp;&#8599;</button>
+        <button type="button" class="cancel" id="nameCancel" hidden>Never mind, keep my name</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="view-game" hidden>
+  <a class="back" href="#hub">&larr; All games</a>
+  <div class="vc">
+    <header class="vc-head">
+      <div>
+        <p class="eyebrow">GAME NO. 01</p>
+        <h1>Verity<sup>&trade;</sup> Clicker</h1>
+        <p class="vc-tagline">Click Verity. Buy things that click Verity for you.</p>
+      </div>
+      <p class="vc-who" id="vcWho"></p>
+    </header>
+
+    <div class="vc-layout">
+      <section class="vc-stage" id="stage" aria-label="Verity">
+        <div class="vc-ticker" id="ticker"></div>
+        <div class="vc-score">
+          <div class="vc-count" id="count">0</div>
+          <div class="vc-label">Verity</div>
+          <div class="vc-rate">per second <b id="cps">0</b> &middot; per click <b id="cpc">1</b></div>
+        </div>
+        <div class="vc-buffs" id="buffs" aria-live="polite"></div>
+        <div class="vc-ballwrap">
+          <div class="vc-ballbox">
+            <button class="vc-ball" id="ball" type="button" aria-label="Click Verity"><img src="/verity-evil.png" alt="" width="250" height="250" draggable="false"></button>
+            <div class="vc-orbit" id="orbit" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="vc-toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="vc-mana" id="manaBox" hidden><span>Mana</span><div class="vc-manabar" aria-hidden="true"><i id="manaFill"></i></div><span id="manaTxt"></span></div>
+      </section>
+
+      <section class="vc-shop" aria-label="Shop">
+        <div class="vc-tabs" role="tablist" aria-label="Game menu">
+          <button type="button" role="tab" data-tab="helpers" aria-selected="true">Helpers</button>
+          <button type="button" role="tab" data-tab="upgrades" aria-selected="false">Upgrades <span class="vc-bdg" id="bdgUp" hidden>0</span></button>
+          <button type="button" role="tab" data-tab="spells" aria-selected="false">Spells</button>
+          <button type="button" role="tab" data-tab="heaven" aria-selected="false">Heaven <span class="vc-bdg" id="bdgHeaven" hidden>0</span></button>
+          <button type="button" role="tab" data-tab="milestones" aria-selected="false">Milestones</button>
+          <button type="button" role="tab" data-tab="stats" aria-selected="false">Stats</button>
+        </div>
+
+        <div class="vc-pane" id="pane-helpers" role="tabpanel">
+          <div class="vc-pane-head">
+            <h2>Helpers</h2>
+            <div class="vc-seg" role="group" aria-label="Buy amount">
+              <button type="button" id="buy1" aria-pressed="true">1</button>
+              <button type="button" id="buy10" aria-pressed="false">10</button>
+              <button type="button" id="buy100" aria-pressed="false">100</button>
+              <button type="button" id="buyMax" aria-pressed="false">Max</button>
+            </div>
+          </div>
+          <div class="vc-list" id="buildings"></div>
+        </div>
+
+        <div class="vc-pane" id="pane-upgrades" role="tabpanel" hidden>
+          <div class="vc-pane-head"><h2>Upgrades</h2><span class="vc-sub" id="upSummary"></span></div>
+          <div class="vc-list" id="upgrades"></div>
+          <p class="vc-empty" id="upEmpty">Keep clicking. Upgrades show up as you make more Verity.</p>
+        </div>
+
+        <div class="vc-pane" id="pane-spells" role="tabpanel" hidden>
+          <div class="vc-pane-head"><h2>Spellbook</h2></div>
+          <p class="vc-empty" id="spellLock">Own a Sandbox Server to open the spellbook. Mana refills on its own.</p>
+          <div class="vc-list" id="spells"></div>
+        </div>
+
+        <div class="vc-pane" id="pane-heaven" role="tabpanel" hidden>
+          <div class="vc-pane-head"><h2>Heaven</h2></div>
+          <div id="heavenLock">
+            <p class="vc-sub">Make <b>100M</b> Verity over all your runs to earn your first Heavenly Chip. Chips make everything stronger forever.</p>
+            <div class="vc-progress" style="margin-top:10px"><i id="heavenBar"></i></div>
+            <p class="vc-sub" style="margin-top:6px">Progress: <b>0</b></p>
+          </div>
+          <div id="heavenBody" class="vc-pane" style="padding:0" hidden>
+            <p class="vc-sub" id="heavenInfo"></p>
+            <button type="button" class="vc-btn primary" id="ascend">Ascend</button>
+            <div class="vc-list" id="heavenList"></div>
+            <p class="vc-sub" id="heavenOwned"></p>
+          </div>
+        </div>
+
+        <div class="vc-pane" id="pane-milestones" role="tabpanel" hidden>
+          <div class="vc-pane-head"><h2>Milestones</h2><span class="vc-sub" id="mileCount"></span></div>
+          <div class="vc-tiles" id="tiles"></div>
+          <p class="vc-info" id="mileInfo">Tap a square to see what it is for.</p>
+        </div>
+
+        <div class="vc-pane" id="pane-stats" role="tabpanel" hidden>
+          <div class="vc-pane-head"><h2>Stats</h2></div>
+          <div class="vc-stats" id="stats"></div>
+          <div class="vc-save">
+            <h3>Save code</h3>
+            <p class="vc-sub">Your game saves to this browser on its own. Copy a code to move it to another device, then paste it there and load it.</p>
+            <textarea id="saveBox" placeholder="Save code" spellcheck="false" aria-label="Save code"></textarea>
+            <div class="vc-row">
+              <button type="button" class="vc-btn" id="saveExport">Copy my code</button>
+              <button type="button" class="vc-btn" id="saveImport">Load this code</button>
+              <button type="button" class="vc-btn danger" id="reset">Reset game</button>
+            </div>
+            <p class="msg" id="saveMsg" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<dialog class="owner-dialog" id="ownerDialog" aria-labelledby="ownerTitle">
+  <div class="owner-head"><div><p class="eyebrow">OGGAMES / YOUR SPACE</p><h2 id="ownerTitle">Owner panel</h2><p>Bring a new game to the arcade.</p></div><button type="button" class="owner-close" id="ownerClose" aria-label="Close owner panel">✕</button></div>
+  <div class="owner-content">
+    <div class="owner-intro"><span class="owner-number">01</span><div><h3 id="formTitle">Add a game</h3><p>Paste a public game link, then use AI to help write its description. Review everything before adding it.</p></div></div>
+    <form id="gameForm">
+      <label for="gameUrl">Game link</label><input id="gameUrl" type="url" placeholder="https://example.com/game" required>
+      <button type="button" class="owner-ai" id="writeDescription">✳ &nbsp; Write description with AI</button>
+      <label for="gameTitle">Game title</label><input id="gameTitle" type="text" placeholder="Give your game a name" maxlength="100" required>
+      <label for="gameCover">Game cover image <span class="optional">(optional)</span></label><input id="gameCover" type="file" accept="image/png,image/jpeg,image/webp">
+      <p class="cover-hint">Choose a JPG, PNG, or WebP image up to 5 MB.</p>
+      <div class="cover-preview" id="coverPreview" hidden><img id="coverImage" alt="Selected game cover preview"><button type="button" id="removeCover" class="owner-cancel">Remove cover</button></div>
+      <label for="gameDescription">Description</label><textarea id="gameDescription" placeholder="What makes this game fun?" maxlength="500" rows="3" required></textarea>
+      <p class="owner-note">Games open at the link you provide. Make sure it’s ready for everyone to play.</p>
+      <div class="owner-actions"><button type="submit" class="owner-submit" id="saveGame">Add to arcade ↗</button><button type="button" class="owner-cancel" id="cancelEdit" hidden>Cancel edit</button></div>
+      <p class="owner-message" id="ownerMessage" role="status" aria-live="polite"></p>
+    </form>
+    <div class="owner-list-heading"><h3>Your added games</h3><span id="addedCount">0 games</span></div><div id="ownerGames" class="owner-games"><p class="owner-empty">No added games yet. Your first game will show up here.</p></div><button type="button" class="owner-cancel" id="ownerLogout" hidden>Sign out</button>
+  </div>
+</dialog>
+<dialog class="owner-dialog login-dialog" id="loginDialog" aria-labelledby="loginTitle">
+  <div class="owner-head"><div><p class="eyebrow">PRIVATE ACCESS</p><h2 id="loginTitle">Owner login</h2><p>Sign in to manage your games.</p></div><button type="button" class="owner-close" id="loginClose" aria-label="Close login">✕</button></div>
+  <div class="owner-content"><form id="loginForm"><label for="loginUser">Username</label><input id="loginUser" name="username" autocomplete="username" required><label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required><button type="submit" class="owner-submit">Sign in</button><p class="owner-message" id="loginMessage" role="status" aria-live="polite"></p></form></div>
+</dialog>
+<script type="module" src="/owner.js"></script>
+<script src="/game.js"></script>
+</body>
+</html>
