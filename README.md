@@ -4,6 +4,11 @@ This is a separate, standalone version of OGgames. It includes the site, Verity 
 
 This package is for a Node web host such as Render. It is not a ready-to-install Wix Editor package; the owner panel and saved data would need to be adapted for Wix.
 
+## Two ways to host
+
+- **Plain website (static hosting):** the files at the top level (`index.html`, `game.js`, the `.css` files, the images and `intro.mp4`) work on their own. Upload them as they are. The owner login and game search are hidden in this version because they need the server.
+- **Node server (full version):** the `public` folder plus `server.mjs` give you the owner login and the saved game list. Follow the steps below.
+
 ## Player names and the game
 
 After the intro, a first-time visitor types a name once. It is saved in that browser (it does not go to the server), so the page never shows again. A small name button in the top bar lets a player change it. Verity Clicker progress is saved in the browser as before, and the Stats tab can copy or load a save code to move progress between devices.
