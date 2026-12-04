@@ -776,7 +776,7 @@
 
   // ---------- site: intro, game hub, routing ----------
   var introEl = $('intro'), hubEl = $('hub'), gameEl = $('view-game');
-  var introDone = false;
+  var introDone = false, loaderDone = false, loadFailsafe = 0;
   function setView(v) {
     if (!playerName || nameEditing) v = 'name';
     nameEl.hidden = v !== 'name';
@@ -798,12 +798,31 @@
     setView(viewFromHash());
     if (!playerName) { try { nameInput.focus(); } catch (e) { /* ignore */ } }
   }
+  var loaderEl = $('loader');
+  function endLoader() {
+    if (loaderDone) return;
+    loaderDone = true;
+    clearTimeout(loadFailsafe);
+    loaderEl.classList.add('out');
+    afterIntro();
+    setTimeout(function () { loaderEl.hidden = true; }, 700);
+  }
+  function startLoader() {
+    var vid = $('loadVid');
+    if (reduce || !loaderEl || !vid) { endLoader(); return; }
+    loaderEl.hidden = false;
+    loadFailsafe = setTimeout(endLoader, 30000);
+    vid.addEventListener('ended', function () { setTimeout(endLoader, 250); });
+    vid.addEventListener('error', endLoader);
+    var started = vid.play();
+    if (started && started.catch) { started.catch(function () { setTimeout(endLoader, 1200); }); }
+  }
   function endIntro() {
     if (introDone) return;
     introDone = true;
     introEl.classList.add('out');
-    afterIntro();
     setTimeout(function () { introEl.hidden = true; }, 700);
+    startLoader();
   }
   function initSite() {
     document.body.setAttribute('data-view', 'intro');
@@ -813,13 +832,17 @@
       e.preventDefault();
       go(a.getAttribute('href').slice(1));
     });
-    window.addEventListener('hashchange', function () { if (introDone) setView(viewFromHash()); });
+    window.addEventListener('hashchange', function () { if (introDone && loaderDone) setView(viewFromHash()); });
     $('skip').addEventListener('click', function (e) { e.stopPropagation(); endIntro(); });
     introEl.addEventListener('click', endIntro);
+    $('skipLoad').addEventListener('click', function (e) { e.stopPropagation(); endLoader(); });
+    loaderEl.addEventListener('click', endLoader);
     document.addEventListener('keydown', function (e) {
-      if (!introDone && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); endIntro(); }
+      if (e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ') return;
+      if (!introDone) { e.preventDefault(); endIntro(); }
+      else if (!loaderDone) { e.preventDefault(); endLoader(); }
     });
-    if (reduce) { introDone = true; introEl.hidden = true; afterIntro(); }
+    if (reduce) { introDone = true; loaderDone = true; introEl.hidden = true; loaderEl.hidden = true; afterIntro(); }
     else {
       var vid = $('introVid');
       var failsafe = setTimeout(endIntro, 20000);

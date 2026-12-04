@@ -314,6 +314,13 @@ body:not([data-view="game"]) .golden { display: none; }
   <button type="button" class="skip" id="skip">Skip intro</button>
 </div>
 
+<div class="intro loader" id="loader" hidden>
+  <video class="intro-vid" id="loadVid" muted playsinline preload="auto" aria-label="Loading OGgames">
+    <source src="loading.mp4" type="video/mp4">
+  </video>
+  <button type="button" class="skip" id="skipLoad">Skip loading</button>
+</div>
+
 <nav class="topbar" aria-label="Site">
   <a class="brand" href="#hub"><img class="logo" alt="" src="/verity-evil.png"><span>OGgames</span></a>
   <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="gameSearch" type="search" placeholder="Search games" aria-label="Search games"></label>

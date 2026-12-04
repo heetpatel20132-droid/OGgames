@@ -2,8 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OGgames</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -301,8 +300,6 @@ body:not([data-view="game"]) .golden { display: none; }
 .owner-open,.search-wrap,#ownerDialog{display:none!important}</style>
 </head>
 <body>
-
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <radialGradient id="vgs" cx="38%" cy="30%" r="78%">
@@ -317,6 +314,13 @@ body:not([data-view="game"]) .golden { display: none; }
     <source src="intro.mp4" type="video/mp4">
   </video>
   <button type="button" class="skip" id="skip">Skip intro</button>
+</div>
+
+<div class="intro loader" id="loader" hidden>
+  <video class="intro-vid" id="loadVid" muted playsinline preload="auto" aria-label="Loading OGgames">
+    <source src="loading.mp4" type="video/mp4">
+  </video>
+  <button type="button" class="skip" id="skipLoad">Skip loading</button>
 </div>
 
 <nav class="topbar" aria-label="Site">
