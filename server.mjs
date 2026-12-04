@@ -29,7 +29,7 @@ const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']], ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/owner.js', ['owner.js', 'text/javascript; charset=utf-8']], ['/api-client.js', ['api-client.js', 'text/javascript; charset=utf-8']],
   ['/modern.css', ['modern.css', 'text/css; charset=utf-8']], ['/gaming.css', ['gaming.css', 'text/css; charset=utf-8']],
-  ['/intro.mp4', ['intro.mp4', 'video/mp4']], ['/loading.mp4', ['loading.mp4', 'video/mp4']], ['/verity-art.jpg', ['verity-art.jpg', 'image/jpeg']], ['/verity-evil.png', ['verity-evil.png', 'image/png']],
+  ['/intro.mp4', ['intro.mp4', 'video/mp4']], ['/loading.mp4', ['loading.mp4', 'video/mp4']], ['/og-logo.png', ['og-logo.png', 'image/png']], ['/verity-art.jpg', ['verity-art.jpg', 'image/jpeg']], ['/verity-evil.png', ['verity-evil.png', 'image/png']],
   ['/game.js', ['game.js', 'text/javascript; charset=utf-8']], ['/verity.css', ['verity.css', 'text/css; charset=utf-8']]
 ]);
 function send(res, status, value) { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(value)); }

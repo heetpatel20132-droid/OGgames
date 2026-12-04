@@ -19,7 +19,7 @@ try {
   await start();
   assert.equal((await fetch(base+'/')).status, 200);
   assert.equal((await fetch(base+'/owner.js')).status, 200);
-  for (const f of ['/game.js', '/loading.mp4', '/verity.css', '/verity-evil.png', '/verity-art.jpg']) assert.equal((await fetch(base+f)).status, 200, f);
+  for (const f of ['/game.js', '/loading.mp4', '/og-logo.png', '/verity.css', '/verity-evil.png', '/verity-art.jpg']) assert.equal((await fetch(base+f)).status, 200, f);
   assert.equal((await post('/api/save', {key:'games/demo', value:{title:'Demo', url:'https://example.com/game', description:'Fun'}})).status, 401);
   assert.equal((await post('/api/cover', {image:'AA=='})).status, 401);
   assert.equal((await post('/api/login', {username:'first',password:'incorrect'})).status, 401);
